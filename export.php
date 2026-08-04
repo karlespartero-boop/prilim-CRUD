@@ -1,5 +1,5 @@
 <?php
-require_once 'auth_check.php';
+require_once 'includes/auth_check.php';
 
 // CSV Export Handling
 if (isset($_GET['format']) && $_GET['format'] === 'csv') {
@@ -7,7 +7,7 @@ if (isset($_GET['format']) && $_GET['format'] === 'csv') {
     header('Content-Disposition: attachment; filename=inventory_report_' . date('Y-m-d') . '.csv');
 
     $output = fopen('php://output', 'w');
-    fputcsv($output, ['Product ID', 'Product Name', 'Price (PHP)', 'Stock', 'Brand', 'Supplier', 'Category']);
+    fputcsv($output, ['Product ID', 'Product Name', 'Price (₱)', 'Stock', 'Brand', 'Supplier', 'Category']);
 
     $query = "
         SELECT p.product_id, p.product_name, p.price, p.stock_quantity, 
@@ -37,49 +37,83 @@ $products = $pdo->query("
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Export & Reports</title>
-    <link rel="stylesheet" href="css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export & Reports - Shoe Store System</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css">
     <script src="js/export.js"></script>
+    <style>
+        @media print {
+            .navbar, .no-print, .btn {
+                display: none !important;
+            }
+            .container-fluid {
+                padding: 0 !important;
+            }
+        }
+    </style>
 </head>
-<body>
-    <?php include 'sidebar.php'; ?>
-    <div class="main-content">
-        <h1>Export & Printable Reports</h1>
-        <p class="no-print" style="margin-bottom: 1.5rem;">Select your preferred output format below:</p>
-
-        <div class="no-print" style="margin-bottom: 2rem; display: flex; gap: 10px;">
-            <button onclick="exportToCSV()" class="btn-primary">📁 Export CSV File</button>
-            <button onclick="triggerPrint()" class="btn-primary" style="background-color: #059669;">🖨️ Print / Save as PDF</button>
+<body class="bg-light">
+    <?php include 'includes/sidebar.php'; ?>
+    <div class="container-fluid px-4 pb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Export & Printable Reports</h1>
+                <p class="text-muted mb-0">Export inventory dataset to CSV format or print directly to PDF.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button onclick="exportToCSV()" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i> Export CSV File
+                </button>
+                <button onclick="triggerPrint()" class="btn btn-success">
+                    <i class="bi bi-printer me-1"></i> Print / Save as PDF
+                </button>
+            </div>
         </div>
 
-        <div class="data-table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Product Name</th>
-                        <th>Price</th>
-                        <th>Stock</th>
-                        <th>Brand</th>
-                        <th>Supplier</th>
-                        <th>Category</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($products as $p): ?>
-                        <tr>
-                            <td>#<?= $p['product_id'] ?></td>
-                            <td><?= htmlspecialchars($p['product_name']) ?></td>
-                            <td>₱<?= number_format($p['price'], 2) ?></td>
-                            <td><?= $p['stock_quantity'] ?></td>
-                            <td><?= htmlspecialchars($p['brand_name'] ?? 'N/A') ?></td>
-                            <td><?= htmlspecialchars($p['supplier_name'] ?? 'N/A') ?></td>
-                            <td><?= htmlspecialchars($p['category_name'] ?? 'N/A') ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-table me-2"></i>Full Inventory Dataset Overview</h2>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Product Name</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Brand</th>
+                                <th>Supplier</th>
+                                <th>Category</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (count($products) > 0): ?>
+                                <?php foreach ($products as $p): ?>
+                                    <tr>
+                                        <td>#<?= $p['product_id'] ?></td>
+                                        <td class="fw-bold"><?= htmlspecialchars($p['product_name']) ?></td>
+                                        <td>₱<?= number_format($p['price'], 2) ?></td>
+                                        <td><?= $p['stock_quantity'] ?></td>
+                                        <td><?= htmlspecialchars($p['brand_name'] ?? 'N/A') ?></td>
+                                        <td><?= htmlspecialchars($p['supplier_name'] ?? 'N/A') ?></td>
+                                        <td><?= htmlspecialchars($p['category_name'] ?? 'N/A') ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">No inventory records available.</td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

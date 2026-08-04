@@ -1,5 +1,5 @@
 <?php
-require_once 'auth_check.php';
+require_once 'includes/auth_check.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -35,59 +35,88 @@ if (isset($_GET['edit'])) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title><?= $editItem ? 'Edit Product' : 'Add Product' ?></title>
-    <link rel="stylesheet" href="css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $editItem ? 'Edit Product' : 'Add Product' ?> - Shoe Store System</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css">
 </head>
-<body>
-    <?php include 'sidebar.php'; ?>
-    <div class="main-content">
-        <h1><?= $editItem ? 'Edit Product' : 'Add New Shoe Product' ?></h1>
-        <div class="card-panel">
-            <form method="POST" action="add_product.php">
-                <input type="hidden" name="action" value="<?= $editItem ? 'update' : 'create' ?>">
-                <?php if ($editItem): ?>
-                    <input type="hidden" name="product_id" value="<?= $editItem['product_id'] ?>">
-                <?php endif; ?>
+<body class="bg-light">
+    <?php include 'includes/sidebar.php'; ?>
+    <div class="container-fluid px-4 pb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1"><?= $editItem ? 'Edit Product Item' : 'Add New Shoe Product' ?></h1>
+                <p class="text-muted mb-0"><?= $editItem ? 'Update details for product #' . htmlspecialchars($editItem['product_id']) : 'Fill out the details below to add a product to inventory.' ?></p>
+            </div>
+            <a href="inventory.php" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back to Inventory</a>
+        </div>
 
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Product Name</label>
-                        <input type="text" name="product_name" value="<?= htmlspecialchars($editItem['product_name'] ?? '') ?>" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Brand (Supplier Info Included)</label>
-                        <select name="brand_id">
-                            <option value="">-- Select Brand --</option>
-                            <?php foreach ($brands as $b): ?>
-                                <option value="<?= $b['brand_id'] ?>" <?= ($editItem['brand_id'] ?? '') == $b['brand_id'] ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($b['brand_name']) ?> (Supplier: <?= htmlspecialchars($b['supplier_name']) ?>)
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Category</label>
-                        <select name="category_id">
-                            <option value="">-- Select Category --</option>
-                            <?php foreach ($categories as $c): ?>
-                                <option value="<?= $c['category_id'] ?>" <?= ($editItem['category_id'] ?? '') == $c['category_id'] ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($c['category_name']) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Price (₱)</label>
-                        <input type="number" step="0.01" name="price" value="<?= htmlspecialchars($editItem['price'] ?? '') ?>" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Stock Quantity</label>
-                        <input type="number" name="stock_quantity" value="<?= htmlspecialchars($editItem['stock_quantity'] ?? '') ?>" required>
+        <div class="row">
+            <div class="col-lg-10 col-xl-8 mx-auto">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <form method="POST" action="add_product.php">
+                            <input type="hidden" name="action" value="<?= $editItem ? 'update' : 'create' ?>">
+                            <?php if ($editItem): ?>
+                                <input type="hidden" name="product_id" value="<?= $editItem['product_id'] ?>">
+                            <?php endif; ?>
+
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="product_name" class="form-control" placeholder="e.g. Air Zoom Pegasus 40" value="<?= htmlspecialchars($editItem['product_name'] ?? '') ?>" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Brand & Supplier</label>
+                                    <select name="brand_id" class="form-select">
+                                        <option value="">-- Select Brand --</option>
+                                        <?php foreach ($brands as $b): ?>
+                                            <option value="<?= $b['brand_id'] ?>" <?= ($editItem['brand_id'] ?? '') == $b['brand_id'] ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($b['brand_name']) ?> (Supplier: <?= htmlspecialchars($b['supplier_name']) ?>)
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Category</label>
+                                    <select name="category_id" class="form-select">
+                                        <option value="">-- Select Category --</option>
+                                        <?php foreach ($categories as $c): ?>
+                                            <option value="<?= $c['category_id'] ?>" <?= ($editItem['category_id'] ?? '') == $c['category_id'] ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($c['category_name']) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Price (₱) <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">₱</span>
+                                        <input type="number" step="0.01" name="price" class="form-control" placeholder="0.00" value="<?= htmlspecialchars($editItem['price'] ?? '') ?>" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Stock Quantity <span class="text-danger">*</span></label>
+                                    <input type="number" name="stock_quantity" class="form-control" placeholder="0" value="<?= htmlspecialchars($editItem['stock_quantity'] ?? '') ?>" required>
+                                </div>
+
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                                        <i class="bi bi-check-circle me-1"></i> <?= $editItem ? 'Update Product Details' : 'Save Product to Inventory' ?>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
-                <button type="submit" class="btn-primary" style="margin-top: 1.5rem;">Save Product</button>
-            </form>
+            </div>
         </div>
     </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
