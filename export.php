@@ -7,13 +7,14 @@ if (isset($_GET['format']) && $_GET['format'] === 'csv') {
     header('Content-Disposition: attachment; filename=inventory_report_' . date('Y-m-d') . '.csv');
 
     $output = fopen('php://output', 'w');
-    fputcsv($output, ['Product ID', 'Product Name', 'Price (₱)', 'Stock', 'Brand', 'Supplier', 'Category']);
+    fputcsv($output, ['Product ID', 'Product Name', 'Price (₱)', 'Stock', 'Brand', 'Supplier', 'Category', 'Date Added']);
 
     $query = "
         SELECT p.product_id, p.product_name, p.price, p.stock_quantity, 
                COALESCE(b.brand_name, 'Unassigned') AS brand_name, 
                COALESCE(b.supplier_name, 'Unassigned') AS supplier_name, 
-               COALESCE(c.category_name, 'Unassigned') AS category_name 
+               COALESCE(c.category_name, 'Unassigned') AS category_name,
+               p.created_at
         FROM products p
         LEFT JOIN brands b ON p.brand_id = b.brand_id
         LEFT JOIN categories c ON p.category_id = c.category_id
@@ -87,6 +88,7 @@ $products = $pdo->query("
                                 <th>Brand</th>
                                 <th>Supplier</th>
                                 <th>Category</th>
+                                <th>Date & Time Added</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -100,6 +102,7 @@ $products = $pdo->query("
                                         <td><?= htmlspecialchars($p['brand_name'] ?? 'N/A') ?></td>
                                         <td><?= htmlspecialchars($p['supplier_name'] ?? 'N/A') ?></td>
                                         <td><?= htmlspecialchars($p['category_name'] ?? 'N/A') ?></td>
+                                        <td><?= date('M j, Y h:i A', strtotime($p['created_at'])) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>

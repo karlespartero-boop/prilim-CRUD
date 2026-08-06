@@ -5,6 +5,18 @@ $total_products = $pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
 $total_stock = $pdo->query("SELECT SUM(stock_quantity) FROM products")->fetchColumn() ?? 0;
 $total_value = $pdo->query("SELECT SUM(price * stock_quantity) FROM products")->fetchColumn() ?? 0;
 $total_issues = $pdo->query("SELECT SUM(affected_quantity) FROM product_issues")->fetchColumn() ?? 0;
+$total_brands = $pdo->query("SELECT COUNT(*) FROM brands")->fetchColumn();
+$total_categories = $pdo->query("SELECT COUNT(*) FROM categories")->fetchColumn();
+$total_campaigns = $pdo->query("SELECT COUNT(*) FROM marketing_campaigns")->fetchColumn();
+
+// Low stock items (stock <= 5)
+$low_stock_items = $pdo->query("
+    SELECT p.*, b.brand_name 
+    FROM products p 
+    LEFT JOIN brands b ON p.brand_id = b.brand_id 
+    WHERE p.stock_quantity <= 5 
+    ORDER BY p.stock_quantity ASC
+")->fetchAll();
 
 $report_items = $pdo->query("
     SELECT p.product_name, b.brand_name, b.supplier_name, c.category_name, p.price, m.campaign_name, m.discount_percentage
@@ -32,10 +44,24 @@ $report_items = $pdo->query("
                 <h1 class="h3 fw-bold mb-1">Dashboard Overview</h1>
                 <p class="text-muted mb-0">Welcome back, <span class="fw-semibold text-dark"><?= htmlspecialchars($_SESSION['username']) ?></span></p>
             </div>
-            <a href="add_product.php" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Product</a>
+            <div class="d-flex gap-2">
+                <a href="add_product.php" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Product</a>
+                <a href="campaigns.php" class="btn btn-success"><i class="bi bi-megaphone me-1"></i> New Promo</a>
+            </div>
         </div>
 
-        <div class="row g-3 mb-5">
+        <?php if (count($low_stock_items) > 0): ?>
+            <div class="alert alert-warning border-0 shadow-sm d-flex align-items-center mb-4 p-3 rounded-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-3 text-warning me-3"></i>
+                <div class="flex-grow-1">
+                    <strong class="d-block h6 mb-1">Low Stock Warning!</strong>
+                    <span>There are <strong><?= count($low_stock_items) ?></strong> products with 5 or fewer units remaining in stock.</span>
+                </div>
+                <a href="inventory.php" class="btn btn-sm btn-dark text-nowrap ms-3">Review Inventory</a>
+            </div>
+        <?php endif; ?>
+
+        <div class="row g-3 mb-4">
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body d-flex align-items-center justify-content-between">
@@ -90,9 +116,39 @@ $report_items = $pdo->query("
             </div>
         </div>
 
+        <div class="row g-3 mb-5">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-bold">BRANDS & SUPPLIERS</span>
+                        <h4 class="fw-bold mb-0 mt-1"><?= number_format($total_brands) ?> Partners</h4>
+                    </div>
+                    <a href="brands.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-bold">SHOE CATEGORIES</span>
+                        <h4 class="fw-bold mb-0 mt-1"><?= number_format($total_categories) ?> Types</h4>
+                    </div>
+                    <a href="categories.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 d-flex flex-row align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-bold">ACTIVE PROMOTIONS</span>
+                        <h4 class="fw-bold mb-0 mt-1"><?= number_format($total_campaigns) ?> Campaigns</h4>
+                    </div>
+                    <a href="campaigns.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white py-3">
-                <h2 class="h5 fw-bold mb-0"><i class="bi bi-percent me-2 text-danger"></i>Active Promotional Report</h2>
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-percent me-2 text-danger"></i>Active Promotional Campaigns</h2>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
