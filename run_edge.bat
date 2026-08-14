@@ -1,0 +1,3 @@
+@echo off
+echo Launching Shoe Store System in Microsoft Edge (Localhost)...
+start msedge "http://localhost/shoe_store/"

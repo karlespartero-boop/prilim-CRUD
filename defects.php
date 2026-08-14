@@ -7,11 +7,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['log_issue'])) {
     $qty = (int)$_POST['affected_quantity'];
     $notes = trim($_POST['notes']);
 
-    // Log the issue
+    
     $stmt = $pdo->prepare("INSERT INTO product_issues (product_id, issue_type, affected_quantity, notes) VALUES (?, ?, ?, ?)");
     $stmt->execute([$product_id, $issue_type, $qty, $notes]);
 
-    // Automatically deduct physical available stock for damaged/defective/odor items
+    
     if (in_array($issue_type, ['Damage', 'Factory Defect', 'Shoe Odor'])) {
         $updateStock = $pdo->prepare("UPDATE products SET stock_quantity = GREATEST(0, stock_quantity - ?) WHERE product_id = ?");
         $updateStock->execute([$qty, $product_id]);

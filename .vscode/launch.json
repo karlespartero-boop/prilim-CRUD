@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run in Microsoft Edge (Localhost)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost/shoe_store/",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Run Login Page in Edge",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost/shoe_store/login.php",
+      "webRoot": "${workspaceFolder}"
+    }
+  ]
+}
