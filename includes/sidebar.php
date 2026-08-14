@@ -102,6 +102,13 @@ $username = $_SESSION['username'] ?? 'User';
                 </a>
             </li>
 
+            <li class="sidebar-item-container">
+                <a href="node_services.php" class="sidebar-link <?= $currentPage === 'node_services.php' ? 'active' : '' ?>" data-tooltip="Node.js Services">
+                    <i class="bi bi-hexagon-fill sidebar-icon text-success"></i>
+                    <span class="sidebar-text">Node.js Hub</span>
+                </a>
+            </li>
+
         </ul>
 
         <!-- Bottom Menu Section (Account Settings & Logout) -->

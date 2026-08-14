@@ -1,0 +1,18 @@
+{
+  "name": "shoe-store-node-service",
+  "version": "1.0.0",
+  "description": "Node.js REST API & Real-time Metrics Server for Shoe Store Project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "nodejs",
+    "shoe-store",
+    "php-integration",
+    "express-api"
+  ],
+  "author": "Shoe Store Development Team",
+  "license": "ISC"
+}
